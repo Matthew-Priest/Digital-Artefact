@@ -43,14 +43,14 @@ public class Case {
          + "Date Created: " + setDate + "\n"
          + "Status: " + status;
         if(status == Status.closed){
-            text += "\nClose Reason: " + closeReason;
+            text += "\nClose Reason: " + closeReason; //extra line if case has been closed
         }
         return text;
 }
 
-    public void writeToFile(){
+    public void writeToFile(){ //
         try {
-            FileWriter myWriter = new FileWriter("caseList.txt", true);
+            FileWriter myWriter = new FileWriter("caseList.txt", true); //adds cases to file. True so that cases can be appended to same file
 
             myWriter.write("Case Number: " + caseNumber + "\n");
             myWriter.write("Case Name: " + caseName + "\n");
@@ -71,7 +71,7 @@ public class Case {
             e.printStackTrace();
         }
     }
-    public void closeCase(String reason){
+    public void closeCase(String reason){ //getters and setters
         this.status = Status.closed;
         this.closeReason = reason;
     }

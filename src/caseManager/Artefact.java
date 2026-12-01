@@ -132,8 +132,12 @@ public class Artefact {
         if(selectedCase == null){
             return;
         }
+        if(selectedCase.getStatus().equals(Status.closed)){ //validation so that cases that are already closed can't be closed again
+            System.out.println("Case has already been closed. Exiting now.");
+            return;
+        }
         String answer = "";
-        while(answer.equals("")){
+        while(answer.equals("")){ //loops until a reason for the case being closed is given
             System.out.println("Why is this case being closed?");
             answer = scanner.nextLine().trim();
         }
@@ -182,19 +186,19 @@ public class Artefact {
 
     public static void pasteCases(ArrayList<Case> caseList) {
         try {
-            new FileWriter("caseList.txt", false).close();
+            new FileWriter("caseList.txt", false).close(); //append is false
         } catch (Exception e) {
         }
         for(int i=0; i<caseList.size(); i++){
-            caseList.get(i).writeToFile();
+            caseList.get(i).writeToFile(); //pastes cases 1 by 1
         }
-        System.out.println("Successfully saved "+ caseList.size() +" cases");
+        System.out.println("Successfully saved "+ caseList.size() +" cases"); //confirms how many cases have been saved
     }
 
     public static Case findCaseViaNumber(Scanner scanner, ArrayList<Case> caseList){
         int answer = -1;
-        try {
-            System.out.println("What  case number do you want to look for");
+        try { 
+            System.out.println("What  case number do you want to look for"); //error handling for non int inputs
             answer = Integer.parseInt(scanner.nextLine());
         } catch (Exception e) {
             System.out.println("Input error");
@@ -202,7 +206,7 @@ public class Artefact {
 
         for(Case c : caseList){
             if(c.getCaseNumber() == answer){
-                return c;
+                return c; //returns case if it matches to answer
             }
         }
         return null;
@@ -212,15 +216,15 @@ public class Artefact {
         System.out.println("What search phrase do you want to look for in the title?");
         String answer = scanner.nextLine().toLowerCase();
         for(Case c : caseList){
-             if(c.getCaseTitle().toLowerCase().contains(answer)){
+             if(c.getCaseTitle().toLowerCase().contains(answer)){ //not case sensitive, compares input to title, regardless of position
                 return c;
             }
         }
         return null;
     }
 
-    public static Case findCase(Scanner scanner,  ArrayList<Case> caseList){
-        System.out.println("Would you like to find your case through the case number or title");
+    public static Case findCase(Scanner scanner,  ArrayList<Case> caseList){ //menu to decide how the user wants to find their case. added functionality for user, 
+        System.out.println("Would you like to find your case through the case number or title"); //in case they can't remember either case num or title
         String answer = scanner.nextLine().toLowerCase();
         Case c;
         switch (answer) {
