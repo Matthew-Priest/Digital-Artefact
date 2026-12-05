@@ -21,13 +21,13 @@ public class Case {
         this.setDate = LocalDate.now();
         this.status = status;
     }
-    public Case(String caseNum, String caseName, String caseDescription, String Dev, String creationDate, Status status, String closeReason){
+    public Case(String caseNumber, String caseName, String caseDescription, String Dev, String creationDate, Status status, String closeReason){
         this.caseName = caseName;
         this.caseDescription = caseDescription;
         this.Dev = Dev;
         this.setDate = LocalDate.parse(creationDate);
         this.status = status;
-        this.caseNumber = Integer.parseInt(caseNum);
+        this.caseNumber = Integer.parseInt(caseNumber);
         if (closeReason == null) {
             this.closeReason = "";
         } else {
@@ -75,14 +75,27 @@ public class Case {
         this.status = Status.closed;
         this.closeReason = reason;
     }
+
     public int getCaseNumber() {
         return caseNumber;
     }
     public String getCaseTitle() {
         return caseName;
     }
+    public String getCaseDescription() {
+        return caseDescription;
+    }
+    public String getCaseDev() {
+        return Dev;
+    }
     public Status getStatus(){
         return status;
+    }
+    public String getCloseReason(){
+        return closeReason;
+    }
+    public LocalDate getCaseDate(){
+        return setDate;
     }
     public void setCaseTitle(String title){
         this.caseName = title;
