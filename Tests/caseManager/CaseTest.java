@@ -103,7 +103,7 @@ class CaseTest {
                         "Title: testing\n" + //
                         "Description: Junit Test\n" + //
                         "Developer: Junit\n" + //
-                        "Date Created: 2026-12-05\n" + //
+                        "Date Created: "+LocalDate.now()+"\n" + //
                         "Status: active", output);
     }
     //Both constructors work, based on number of parameters passed in
