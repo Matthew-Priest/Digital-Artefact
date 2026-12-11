@@ -60,21 +60,16 @@ public class Artefact {
         }
         while(caseName.equals("")){
             System.out.println("What should the case be called");
-            caseName = scanner.nextLine();
+            caseName = scanner.nextLine().trim();
         }
         while(caseDescription.equals("")){
             System.out.println("What is the problem");
-            caseDescription = scanner.nextLine();
+            caseDescription = scanner.nextLine().trim();
         }
         while(Dev.equals("")){
             System.out.println("Who will be in charge of the case");
-            Dev = scanner.nextLine();
+            Dev = scanner.nextLine().trim();
         }
-
-
-        
-
-        
 
         status = Status.active;
 
@@ -103,8 +98,11 @@ public class Artefact {
             }
         }
 
-        System.out.println("What would you like to change it to");
-        String change = scanner.nextLine();
+        String change = "";
+        while(change.equals("")){
+            System.out.println("What would you like to change it to");
+            change = scanner.nextLine().trim();
+        }
 
         if(answer.equals("status")){
             change = change.trim().toLowerCase().replace(" ", "_");
@@ -141,7 +139,7 @@ public class Artefact {
         if(selectedCase == null){
             return;
         }
-        if(selectedCase.getStatus().equals(Status.closed)){ //validation so that cases that are already closed can't be closed again
+        if(selectedCase.getCaseStatus().equals(Status.closed)){ //validation so that cases that are already closed can't be closed again
             System.out.println("Case has already been closed. Exiting now.");
             return;
         }

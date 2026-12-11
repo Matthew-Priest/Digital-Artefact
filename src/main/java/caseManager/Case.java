@@ -88,7 +88,7 @@ public class Case {
     public String getCaseDev() {
         return Dev;
     }
-    public Status getStatus(){
+    public Status getCaseStatus(){
         return status;
     }
     public String getCloseReason(){
