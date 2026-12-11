@@ -47,9 +47,9 @@ public class Artefact {
     }
 
     public static void createCase(Scanner scanner, ArrayList<Case> caseList) {
-        String caseName;
-        String caseDescription;
-        String Dev;
+        String caseName ="";
+        String caseDescription ="";
+        String Dev ="";
         Status status;
         int highestCaseNum = 0;
 
@@ -58,14 +58,23 @@ public class Artefact {
                 highestCaseNum = c.getCaseNumber();
             }
         }
-        System.out.println("What should the case be called");
-        caseName = scanner.nextLine();
+        while(caseName.equals("")){
+            System.out.println("What should the case be called");
+            caseName = scanner.nextLine();
+        }
+        while(caseDescription.equals("")){
+            System.out.println("What is the problem");
+            caseDescription = scanner.nextLine();
+        }
+        while(Dev.equals("")){
+            System.out.println("Who will be in charge of the case");
+            Dev = scanner.nextLine();
+        }
 
-        System.out.println("What is the problem");
-        caseDescription = scanner.nextLine();
 
-        System.out.println("Who will be in charge of the case");
-        Dev = scanner.nextLine();
+        
+
+        
 
         status = Status.active;
 
