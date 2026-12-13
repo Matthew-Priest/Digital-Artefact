@@ -2,11 +2,7 @@ package caseManager;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Scanner;
-import org.junit.jupiter.api.BeforeEach;
 
 class CaseTest {
     //Case has no close reason until status = closed
@@ -75,8 +71,5 @@ class CaseTest {
                      "Date Created: " + LocalDate.now() + "\n" +
                      "Status: closed\n" +
                      "Close Reason: fixed in v2", newCase.toString());
-    }
-
-
-    
+    }   
 }

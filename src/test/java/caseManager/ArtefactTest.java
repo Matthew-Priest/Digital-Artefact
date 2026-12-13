@@ -21,9 +21,9 @@ class ArtefactTest {
     }
     
     //All tests relating to creating cases
-    //Create a case from scatch
+    //Create a case from scratch
     @Test
-    void CreateACase(){
+    void createACase(){
         Scanner input = new Scanner("Printer error\nWon't print reports\nSam\n");
         Artefact.createCase(input, cases);
         assertEquals(3, cases.size());// the 2 cases from setUp, plus the new one
@@ -79,7 +79,17 @@ class ArtefactTest {
         assertEquals(Status.active, newCase.getCaseStatus());
         assertEquals(LocalDate.now(), newCase.getCaseDate());
     }
-
+    //New case number is the highest existing number + 1, even with gaps and out of order
+    @Test
+    void createCaseUsesHighestNumberPlusOne(){
+        ArrayList<Case> caseList = new ArrayList<>();
+        caseList.add(new Case(5, "Old case", "desc", "Dev", Status.active));
+        caseList.add(new Case(2, "Older case", "desc", "Dev", Status.active));
+        Scanner input = new Scanner("Printer error\nWon't print reports\nSam\n");
+        Artefact.createCase(input, caseList);
+        Case newCase = caseList.get(caseList.size() - 1);
+        assertEquals(6, newCase.getCaseNumber());
+    }
     //All tests relating to finding cases
     //Find Case via number 
     @Test 
@@ -92,6 +102,13 @@ class ArtefactTest {
     @Test 
     void findCaseViaCaseNumberWithMatchingCase(){
         Scanner input = new Scanner("case number\n2\n");
+        Case found = Artefact.findCase(input, cases);
+        assertEquals("Crash on save", found.getCaseTitle());
+    }
+    //Find Case via case number in capitals
+    @Test 
+    void findCaseViaCaseNumberInCapitals(){
+        Scanner input = new Scanner("CASE NUMBER\n2\n");
         Case found = Artefact.findCase(input, cases);
         assertEquals("Crash on save", found.getCaseTitle());
     }
@@ -113,7 +130,7 @@ class ArtefactTest {
     @Test
     void enterLettersIntoFindCaseViaNumber(){
         Scanner input = new Scanner("abc\n");
-        Case found = Artefact.findCaseViaTitle(input, cases);
+        Case found = Artefact.findCaseViaNumber(input, cases);
         assertNull(found);
     }
     //Enter a case number that doesn't exist
@@ -127,7 +144,7 @@ class ArtefactTest {
     @Test
     void enterWrongCaseTitle(){
         Scanner input = new Scanner("Temp\n");
-        Case found = Artefact.findCaseViaNumber(input, cases);
+        Case found = Artefact.findCaseViaTitle(input, cases);
         assertNull(found);
     }
     //enters something not right when asked how to search
@@ -145,6 +162,13 @@ class ArtefactTest {
         Scanner input = new Scanner("number\n1\nname\nLogin Page Bug\n");
         Artefact.editCase(input, cases);
         assertEquals("Login Page Bug", cases.get(0).getCaseTitle());
+    }
+    //Renaming a case Title with blank value, then a real one
+    @Test
+    void editWithBlankValueThenRealValue(){
+        Scanner input = new Scanner("number\n1\nname\n\nNew title\n");
+        Artefact.editCase(input, cases);
+        assertEquals("New title", cases.get(0).getCaseTitle());
     }
     //Renaming a case Description validly
     @Test
@@ -167,17 +191,24 @@ class ArtefactTest {
         Artefact.editCase(input, cases);
         assertEquals(Status.in_development, cases.get(0).getCaseStatus());
     }
+    //Renaming a case Status in capitals
+    @Test
+    void renameCaseStatusCapitals(){
+        Scanner input = new Scanner("number\n1\nStatus\nIN DEVELOPMENT\n");
+        Artefact.editCase(input, cases);
+        assertEquals(Status.in_development, cases.get(0).getCaseStatus());
+    }
+    //Renaming a case Status to one that doesn't exist    
+    @Test
+    void renameToInvalidStatus(){
+        Scanner input = new Scanner("number\n1\nStatus\ndonezo\n");
+        Artefact.editCase(input, cases);
+        assertEquals(Status.active, cases.get(0).getCaseStatus());
+    }
     //Try to close a case through edit menu
     @Test
     void tryToCloseCaseViaEdit(){
         Scanner input = new Scanner("number\n1\nStatus\nclosed\n");
-        Artefact.editCase(input, cases);
-        assertEquals(Status.active, cases.get(0).getCaseStatus());
-    }
-    //Renaming a case Status to one that doesn't exist
-    @Test
-    void renameCaseStatus2(){
-        Scanner input = new Scanner("number\n1\nStatus\ndonezo\n");
         Artefact.editCase(input, cases);
         assertEquals(Status.active, cases.get(0).getCaseStatus());
     }
@@ -188,7 +219,32 @@ class ArtefactTest {
         Artefact.editCase(input, cases);
         assertEquals("Junit temp test", cases.get(0).getCaseTitle());
     }
-    //All Tests relating to closing a test
-    //
+    //All Tests relating to closing a case
+    //Close a case with a reason
+    @Test
+    void closeCaseValidly(){
+        Scanner input = new Scanner("number\n1\nFixed the password check\n");
+        Artefact.closeCase(input, cases);
+        assertEquals(Status.closed, cases.get(0).getCaseStatus());
+        assertEquals("Fixed the password check", cases.get(0).getCloseReason());
+    }
+    //Blank close reasons are rejected until a real one is given
+    @Test
+    void closeCaseWithBlankReasonThenRealReason(){
+        Scanner input = new Scanner("number\n1\n\n   \nFixed\n"); //checks nothing and that .trim() catches 2nd reason
+        Artefact.closeCase(input, cases);
+        assertEquals(Status.closed, cases.get(0).getCaseStatus());
+        assertEquals("Fixed", cases.get(0).getCloseReason());
+    }
+    //Closing an already closed case keeps the original reason
+    @Test
+    void closingAClosedCase(){
+        Scanner input = new Scanner("number\n1\nFixed");
+        Artefact.closeCase(input, cases);
+        input = new Scanner("number\n1\n2nd Fix");
+        Artefact.closeCase(input, cases);
+        assertEquals("Fixed", cases.get(0).getCloseReason());
+        assertEquals(Status.closed, cases.get(0).getCaseStatus());
+    }
 
 }

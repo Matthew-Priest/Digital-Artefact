@@ -3,11 +3,6 @@ package caseManager;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Scanner;
-import org.junit.jupiter.api.BeforeEach;
-
 public class StatusTest {
     @Test 
     void numOfStatuses(){
