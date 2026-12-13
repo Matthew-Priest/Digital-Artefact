@@ -193,11 +193,11 @@ public class Artefact {
             System.out.println("Error creating file writer");
         }
         for(int i=0; i<caseList.size(); i++){
-            caseList.get(i).writeToFile(); //pastes cases 1 by 1
+            caseList.get(i).writeToFile();
         }
-        System.out.println("Successfully saved "+ caseList.size() +" cases"); //confirms how many cases have been saved
+        System.out.println("Successfully saved "+ caseList.size() +" cases");
     }
-    
+
     public static Case findCase(Scanner scanner,  ArrayList<Case> caseList){ //menu to decide how the user wants to find their case. added functionality for user, 
         System.out.println("Would you like to find your case through the case number or title"); //in case they can't remember either case number or title
         String answer = scanner.nextLine().toLowerCase();
