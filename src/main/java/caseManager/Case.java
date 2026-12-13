@@ -3,29 +3,30 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 
-public class Case {
+public class Case { 
     private String caseName;
     private String caseDescription;
     private int caseNumber;
-    private LocalDate setDate;
-    private String Dev;
+    private LocalDate caseDate; //Date that case was created
+    private String caseDev;
     private Status status;
     private String closeReason = "";
 
     //Constructor Overloading. One for creating an initial case from create method, other for creating a case that has been read from a txt file
-    public Case(int caseNumber, String newName, String caseDescription, String Dev, Status status) {
+    //All parameters are strings because that is how they were received when the bufferedReader read from the txt file
+    public Case(int caseNumber, String newName, String caseDescription, String caseDev, Status status) {
         this.caseNumber = caseNumber;
         this.caseName = newName;
         this.caseDescription = caseDescription;
-        this.Dev = Dev;
-        this.setDate = LocalDate.now();
+        this.caseDev = caseDev;
+        this.caseDate = LocalDate.now();
         this.status = status;
     }
-    public Case(String caseNumber, String caseName, String caseDescription, String Dev, String creationDate, Status status, String closeReason){
+    public Case(String caseNumber, String caseName, String caseDescription, String caseDev, String creationDate, Status status, String closeReason){
         this.caseName = caseName;
         this.caseDescription = caseDescription;
-        this.Dev = Dev;
-        this.setDate = LocalDate.parse(creationDate);
+        this.caseDev = caseDev;
+        this.caseDate = LocalDate.parse(creationDate);
         this.status = status;
         this.caseNumber = Integer.parseInt(caseNumber);
         if (closeReason == null) {
@@ -39,24 +40,24 @@ public class Case {
         String text = "Case Number: " + caseNumber + "\n"
          + "Title: " + caseName + "\n"
          + "Description: " + caseDescription + "\n"
-         + "Developer: " + Dev + "\n"
-         + "Date Created: " + setDate + "\n"
+         + "Developer: " + caseDev + "\n"
+         + "Date Created: " + caseDate + "\n"
          + "Status: " + status;
         if(status == Status.closed){
             text += "\nClose Reason: " + closeReason; //extra line if case has been closed
         }
         return text;
 }
-
-    public void writeToFile(){ //
+    //The order that these are written in matters hugely, as the program follows a set order and doesn't try to spot key words like "number" and adapt the order it receives each part of info
+    public void writeToFile(){
         try {
-            FileWriter myWriter = new FileWriter("caseList.txt", true); //adds cases to file. True so that cases can be appended to same file
+            FileWriter myWriter = new FileWriter("caseList.txt", true); //adds cases to file. True so that cases can be appended to same file, as artefact.saveCases wipes the file
 
             myWriter.write("Case Number: " + caseNumber + "\n");
             myWriter.write("Case Name: " + caseName + "\n");
             myWriter.write("Description: " + caseDescription + "\n");
-            myWriter.write("Developer: " + Dev + "\n");
-            myWriter.write("Date Created: " + setDate + "\n");
+            myWriter.write("Developer: " + caseDev + "\n");
+            myWriter.write("Date Created: " + caseDate + "\n");
             myWriter.write("Status: "+ status + "\n");
             if(status == Status.closed){
                 myWriter.write("Close Reason: "+ closeReason + "\n");
@@ -71,7 +72,7 @@ public class Case {
             e.printStackTrace();
         }
     }
-    public void closeCase(String reason){ //getters and setters
+    public void closeCase(String reason){
         this.status = Status.closed;
         this.closeReason = reason;
     }
@@ -86,7 +87,7 @@ public class Case {
         return caseDescription;
     }
     public String getCaseDev() {
-        return Dev;
+        return caseDev;
     }
     public Status getCaseStatus(){
         return status;
@@ -95,7 +96,7 @@ public class Case {
         return closeReason;
     }
     public LocalDate getCaseDate(){
-        return setDate;
+        return caseDate;
     }
     public void setCaseTitle(String title){
         this.caseName = title;
@@ -106,8 +107,8 @@ public class Case {
     public void setCaseStatus(Status status){
         this.status = status;
     }
-    public void setCaseDev(String dev){
-        this.Dev = dev;
+    public void setCaseDev(String caseDev){
+        this.caseDev = caseDev;
     }
 
 

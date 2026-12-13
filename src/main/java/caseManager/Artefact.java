@@ -8,12 +8,12 @@ import java.util.Scanner;
 
 public class Artefact {
     public static void main(String[] args) {
-        ArrayList<Case> caseList = LoadCases();       
+        ArrayList<Case> caseList = loadCases();       
         System.out.println("This is a case management system");
         String answer = "";
         Scanner scanner = new Scanner(System.in);
 
-        while (!answer.equals("breakout")) {
+        while (!answer.equals("no")) {
             System.out.println("Would you like to create a case, edit a case, close a case or view a case?");
             answer = scanner.nextLine().toLowerCase();
 
@@ -36,26 +36,22 @@ public class Artefact {
 
             System.out.println("Would you like to continue?");
             answer = scanner.nextLine().toLowerCase();
-
-            if(answer.equals("no")){
-                answer = "breakout";
-            }
         }
 
-        pasteCases(caseList);
+        saveCases(caseList);
         scanner.close();
     }
 
     public static void createCase(Scanner scanner, ArrayList<Case> caseList) {
         String caseName ="";
         String caseDescription ="";
-        String Dev ="";
+        String caseDeveloper ="";
         Status status;
-        int highestCaseNum = 0;
+        int highestCaseNumber = 0;
 
         for(Case c : caseList) {
-            if(c.getCaseNumber() > highestCaseNum){
-                highestCaseNum = c.getCaseNumber();
+            if(c.getCaseNumber() > highestCaseNumber){
+                highestCaseNumber = c.getCaseNumber();
             }
         }
         while(caseName.equals("")){
@@ -66,14 +62,14 @@ public class Artefact {
             System.out.println("What is the problem");
             caseDescription = scanner.nextLine().trim();
         }
-        while(Dev.equals("")){
+        while(caseDeveloper.equals("")){
             System.out.println("Who will be in charge of the case");
-            Dev = scanner.nextLine().trim();
+            caseDeveloper = scanner.nextLine().trim();
         }
 
         status = Status.active;
 
-        Case newCase = new Case(highestCaseNum + 1, caseName, caseDescription, Dev, status);
+        Case newCase = new Case(highestCaseNumber + 1, caseName, caseDescription, caseDeveloper, status);
         caseList.add(newCase);
     }
 
@@ -86,15 +82,15 @@ public class Artefact {
             return;
         }
 
-        while (!answer.equals("name") && !answer.equals("dev") && !answer.equals("description") && !answer.equals("status")) {
+        while (!answer.equals("name") && !answer.equals("developer") && !answer.equals("description") && !answer.equals("status")) {
             System.out.println("What part of the case would you like to edit?");
             answer = scanner.nextLine().toLowerCase();
         }
 
         if(answer.equals("status")){
             System.out.println("Pick a status from these options");
-            for(Status s : Status.values()){
-                System.out.println(s);
+            for(Status possibleStatus : Status.values()){
+                System.out.println(possibleStatus);
             }
         }
 
@@ -105,7 +101,7 @@ public class Artefact {
         }
 
         if(answer.equals("status")){
-            change = change.trim().toLowerCase().replace(" ", "_");
+            change = change.trim().toLowerCase().replace(" ", "_"); //enums don't allow spaces so must be replaced with underscores
         }
 
         switch (answer) {
@@ -138,15 +134,14 @@ public class Artefact {
         Case selectedCase = findCase(scanner, caseList);
         if(selectedCase == null){
             return;
-        }
-        if(selectedCase.getCaseStatus().equals(Status.closed)){ //validation so that cases that are already closed can't be closed again
+        } else if(selectedCase.getCaseStatus().equals(Status.closed)){ //validation so that cases that are already closed can't be closed again
             System.out.println("Case has already been closed. Exiting now.");
             return;
         }
         String answer = "";
         while(answer.equals("")){ //loops until a reason for the case being closed is given
             System.out.println("Why is this case being closed?");
-            answer = scanner.nextLine().trim();
+            answer = scanner.nextLine().trim(); //trim prevents against an answer just being spaces
         }
         selectedCase.closeCase(answer);
         System.out.println("Case " + selectedCase.getCaseNumber() + " closed.");
@@ -161,17 +156,17 @@ public class Artefact {
         System.out.println(selectedCase);
     }
 
-    public static ArrayList<Case> LoadCases() {
+    public static ArrayList<Case> loadCases() {
         ArrayList<Case> caseList = new ArrayList<Case>();
         String[] fields = new String[7];
         int count = 0;
         Case newCase;
 
         try (
-            BufferedReader br = new BufferedReader(new FileReader("caseList.txt"))) {
+            BufferedReader myBufferedReader = new BufferedReader(new FileReader("caseList.txt"))) {
             String line;
-            while ((line = br.readLine()) != null) {
-                if(line.equals("--------------------")){
+            while ((line = myBufferedReader.readLine()) != null) {
+                if(line.equals("--------------------")){ //dashed line marks the end of the case and start of the new one
                     newCase = new Case(fields[0], fields[1], fields[2], fields[3], fields[4], Status.valueOf(fields[5]), fields[6]);
                     caseList.add(newCase);
                     count = 0;
@@ -179,8 +174,8 @@ public class Artefact {
                 }
                 else {
                     int startOfValue = line.indexOf(":");  
-                    if(startOfValue != -1){                 //Validation here in the case a line doesn't contain a colon
-                        fields[count]  = line.substring(startOfValue+ 2);
+                    if(startOfValue != -1){  //Validation here in the case a line doesn't contain a colon
+                        fields[count]  = line.substring(startOfValue+ 2); //starts reading value after the colon and the space
                         count += 1;
                     } 
                 }    
@@ -191,47 +186,20 @@ public class Artefact {
         return caseList;
     }
 
-    public static void pasteCases(ArrayList<Case> caseList) {
+    public static void saveCases(ArrayList<Case> caseList) {
         try {
-            new FileWriter("caseList.txt", false).close(); //append is false
+            new FileWriter("caseList.txt", false).close(); //append is false so wipes out caseList.txt of all cases
         } catch (Exception e) {
+            System.out.println("Error creating file writer");
         }
         for(int i=0; i<caseList.size(); i++){
             caseList.get(i).writeToFile(); //pastes cases 1 by 1
         }
         System.out.println("Successfully saved "+ caseList.size() +" cases"); //confirms how many cases have been saved
     }
-
-    public static Case findCaseViaNumber(Scanner scanner, ArrayList<Case> caseList){
-        int answer = -1;
-        try { 
-            System.out.println("What  case number do you want to look for"); //error handling for non int inputs
-            answer = Integer.parseInt(scanner.nextLine());
-        } catch (Exception e) {
-            System.out.println("Input error");
-        }
-
-        for(Case c : caseList){
-            if(c.getCaseNumber() == answer){
-                return c; //returns case if it matches to answer
-            }
-        }
-        return null;
-    }
-
-    public static Case findCaseViaTitle(Scanner scanner,  ArrayList<Case> caseList){
-        System.out.println("What search phrase do you want to look for in the title?");
-        String answer = scanner.nextLine().toLowerCase();
-        for(Case c : caseList){
-             if(c.getCaseTitle().toLowerCase().contains(answer)){ //not case sensitive, compares input to title, regardless of position
-                return c;
-            }
-        }
-        return null;
-    }
-
+    
     public static Case findCase(Scanner scanner,  ArrayList<Case> caseList){ //menu to decide how the user wants to find their case. added functionality for user, 
-        System.out.println("Would you like to find your case through the case number or title"); //in case they can't remember either case num or title
+        System.out.println("Would you like to find your case through the case number or title"); //in case they can't remember either case number or title
         String answer = scanner.nextLine().toLowerCase();
         Case c;
         switch (answer) {
@@ -250,5 +218,35 @@ public class Artefact {
         }
         return c;
     }
+
+    public static Case findCaseViaNumber(Scanner scanner, ArrayList<Case> caseList){
+        int answer = -1;
+        try { 
+            System.out.println("What  case number do you want to look for"); //error handling for non int inputs
+            answer = Integer.parseInt(scanner.nextLine());
+        } catch (Exception e) {
+            System.out.println("Input error");
+        }
+
+        for(Case c : caseList){
+            if(c.getCaseNumber() == answer){
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public static Case findCaseViaTitle(Scanner scanner,  ArrayList<Case> caseList){ //Finds first case with that phrase in the title
+        System.out.println("What search phrase do you want to look for in the title?");
+        String answer = scanner.nextLine().toLowerCase();
+        for(Case c : caseList){
+             if(c.getCaseTitle().toLowerCase().contains(answer)){ //not case sensitive, compares input to title, regardless of position
+                return c;
+            }
+        }
+        return null;
+    }
+
+    
 
 }
