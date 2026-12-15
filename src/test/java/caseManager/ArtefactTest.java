@@ -1,12 +1,13 @@
 package caseManager;
 
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class ArtefactTest {
 
@@ -180,7 +181,8 @@ class ArtefactTest {
     //Renaming a case Dev validly
     @Test
     void renameCaseDev(){
-        Scanner input = new Scanner("number\n1\nDev\nBen\n");
+        Scanner input = new Scanner("number\n1\ndeveloper\nBen\n");
+        System.out.println(cases.get(0).getCaseDev());
         Artefact.editCase(input, cases);
         assertEquals("Ben", cases.get(0).getCaseDev());
     }
