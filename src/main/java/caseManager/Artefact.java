@@ -111,7 +111,7 @@ public class Artefact {
             case "description":
                 selectedCase.setCaseDescription(change);
                 break;
-            case "dev":
+            case "developer":
                 selectedCase.setCaseDev(change);
                 break;
             case "status":
